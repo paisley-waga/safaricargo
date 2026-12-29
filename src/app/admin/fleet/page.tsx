@@ -18,7 +18,7 @@ async function FleetContent() {
         email: true,
         phone: true,
         isActive: true,
-        _count: { select: { driverShipments: true } },
+        _count: { select: { assignedShipments: true } },
       },
     }),
     prisma.truck.findMany({
@@ -49,7 +49,7 @@ async function FleetContent() {
             email: d.email,
             phone: d.phone,
             isActive: d.isActive,
-            jobCount: d._count.driverShipments,
+            jobCount: d._count.assignedShipments,
           }))}
           trucks={trucks.map((t) => ({
             id: t.id,

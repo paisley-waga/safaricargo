@@ -13,7 +13,7 @@ const ACTIVE_SHIPMENT_STATUSES = [
 export async function syncTruckStatus(truckId: string | null | undefined) {
   if (!truckId) return;
   const truck = await prisma.truck.findUnique({ where: { id: truckId } });
-  if (!truck || truck.status === "OUT_OF_SERVICE") return;
+  if (!truck || truck.status === "MAINTENANCE") return;
 
   const activeCount = await prisma.shipment.count({
     where: {
@@ -22,7 +22,7 @@ export async function syncTruckStatus(truckId: string | null | undefined) {
     },
   });
 
-  const nextStatus = activeCount > 0 ? "IN_USE" : "AVAILABLE";
+  const nextStatus = activeCount > 0 ? "IN_TRANSIT" : "AVAILABLE";
   if (truck.status !== nextStatus) {
     await prisma.truck.update({
       where: { id: truckId },

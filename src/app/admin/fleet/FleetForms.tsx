@@ -101,7 +101,7 @@ export function FleetForms({ drivers, trucks }: { drivers: DriverRow[]; trucks: 
 
   async function toggleTruckService(truck: TruckRow) {
     setErr("");
-    const deactivate = truck.status !== "OUT_OF_SERVICE";
+    const deactivate = truck.status !== "MAINTENANCE";
     const res = await fetch(`/api/admin/trucks/${truck.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -215,14 +215,14 @@ export function FleetForms({ drivers, trucks }: { drivers: DriverRow[]; trucks: 
                   <div>
                     <span className="tracking-code font-bold">{t.plateNumber}</span> · <span>{t.model}</span>
                     <span className="ml-2 tabular-digits text-xs text-[var(--color-ink-muted)]">({t.capacityKg.toLocaleString()} kg · {t.jobCount} jobs)</span>
-                    <span className={`ml-2 rounded-[6px] px-2 py-0.5 text-xs font-bold ${t.status === "OUT_OF_SERVICE" ? "bg-[var(--color-status-danger-bg)] text-[var(--color-status-danger)]" : t.status === "IN_USE" ? "bg-[var(--color-status-warn-bg)] text-[var(--color-status-warn)]" : "bg-[var(--color-status-ok-bg)] text-[var(--color-status-ok)]"}`}>
-                      {t.status === "OUT_OF_SERVICE" ? "Deactivated" : labelEnum(t.status)}
+                    <span className={`ml-2 rounded-[6px] px-2 py-0.5 text-xs font-bold ${t.status === "MAINTENANCE" ? "bg-[var(--color-status-danger-bg)] text-[var(--color-status-danger)]" : t.status === "IN_TRANSIT" ? "bg-[var(--color-status-warn-bg)] text-[var(--color-status-warn)]" : "bg-[var(--color-status-ok-bg)] text-[var(--color-status-ok)]"}`}>
+                      {t.status === "MAINTENANCE" ? "Deactivated" : labelEnum(t.status)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => setEditingTruckId(t.id)} className="rounded-[var(--radius-button)] bg-[#F97316] px-3 py-1.5 text-xs font-bold text-[#0B1F3A] hover:bg-[#EA580C]">Edit</button>
                     <button type="button" onClick={() => toggleTruckService(t)} className="rounded-[var(--radius-button)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold hover:border-[var(--color-navy)]">
-                      {t.status === "OUT_OF_SERVICE" ? "Reactivate" : "Deactivate"}
+                      {t.status === "MAINTENANCE" ? "Reactivate" : "Deactivate"}
                     </button>
                   </div>
                 </div>

@@ -30,7 +30,7 @@ export async function PATCH(
   }
 
   let nextStatus: TruckStatus = truck.status;
-  if (deactivate === true) nextStatus = TruckStatus.OUT_OF_SERVICE;
+  if (deactivate === true) nextStatus = TruckStatus.MAINTENANCE;
   if (deactivate === false) nextStatus = TruckStatus.AVAILABLE;
 
   const updated = await prisma.truck.update({
