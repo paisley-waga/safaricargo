@@ -5,34 +5,36 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["500", "600"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "SafariCargo (Demo) | East Africa Freight & Logistics",
+    default: "SafariCargo (Demo) — East Africa Road Freight & Logistics",
     template: "%s | SafariCargo (Demo)",
   },
   description:
-    "Demo logistics platform for full truckload, less-than-truckload, and cross-border freight across East Africa.",
+    "Full truckload, less-than-truckload, customs document support, and real-time shipment tracking across Kenya, Uganda, Tanzania, Rwanda, Burundi, and South Sudan.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-svh bg-[var(--color-canvas)] text-[var(--color-ink)] antialiased selection:bg-[var(--color-steel)] selection:text-[var(--color-canvas)]">
+    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
+      <body className="min-h-svh antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-button)] focus:bg-[var(--color-orange)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[var(--color-navy)]"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>
