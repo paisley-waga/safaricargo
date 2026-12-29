@@ -76,7 +76,6 @@ export function ShipmentControls({
     e.currentTarget.reset();
     router.refresh();
   }
-
   return (
     <div className="space-y-6">
       {error && (
@@ -110,12 +109,10 @@ export function ShipmentControls({
             </select>
           </div>
         </div>
-
         <div>
           <label htmlFor="note" className="block text-sm font-semibold">History note (optional)</label>
           <input id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Cleared by customs officer at border" className="mt-1 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] px-3 py-2 text-sm" />
         </div>
-
         <div className="rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5">
           <label className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
             <input type="checkbox" checked={isLate} onChange={(e) => setIsLate(e.target.checked)} />
@@ -134,7 +131,6 @@ export function ShipmentControls({
             </div>
           )}
         </div>
-
         <button type="submit" disabled={saving} className="rounded-[var(--radius-button)] bg-[var(--color-orange)] px-4 py-2 text-sm font-bold text-[var(--color-navy)] hover:bg-[var(--color-orange-hover)]">
           {saving ? "Saving..." : "Save changes"}
         </button>
@@ -150,13 +146,10 @@ export function ShipmentControls({
                 <FilePdf size={18} weight="bold" className="text-[var(--color-steel)]" aria-hidden="true" />
                 {labelEnum(d.docType)}: {d.originalFilename}
               </span>
-              <a href={`/api/documents/${d.id}`} target="_blank" rel="noreferrer" className="font-semibold text-[var(--color-steel)] hover:underline">
-                Open
-              </a>
+              <a href={`/api/documents/${d.id}`} target="_blank" rel="noreferrer" className="font-semibold text-[var(--color-steel)] hover:underline">Open</a>
             </li>
           ))}
         </ul>
-
         <form onSubmit={uploadDoc} className="mt-4 flex flex-wrap items-end gap-3 border-t border-[var(--color-border)] pt-4">
           <div>
             <label htmlFor="dType" className="block text-xs font-bold">Document type</label>

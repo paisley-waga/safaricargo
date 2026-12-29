@@ -113,6 +113,11 @@ export function NewShipmentForm({
             <label htmlFor="border" className="block text-sm font-semibold">Border post (leave blank if domestic)</label>
             <input id="border" value={borderPoint} onChange={(e) => setBorderPoint(e.target.value)} className="mt-1 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] px-3 py-2 text-sm" />
           </div>
+        </div>
+      </fieldset>
+      <fieldset className="space-y-4 border-t border-[var(--color-border)] pt-4">
+        <legend className="text-base font-bold text-[var(--color-navy)]">3. Cargo, Transport & Fee</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="cargo" className="block text-sm font-semibold">Cargo type</label>
             <select id="cargo" value={cargoType} onChange={(e) => setCargoType(e.target.value)} className="mt-1 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-sm">
@@ -125,12 +130,6 @@ export function NewShipmentForm({
             <label htmlFor="weight" className="block text-sm font-semibold">Weight (kg)</label>
             <input id="weight" type="number" min={1} required value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="mt-1 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] px-3 py-2 text-sm" />
           </div>
-        </div>
-      </fieldset>
-
-      <fieldset className="space-y-4 border-t border-[var(--color-border)] pt-4">
-        <legend className="text-base font-bold text-[var(--color-navy)]">3. Transport & Fee</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="driver" className="block text-sm font-semibold">Assign driver</label>
             <select id="driver" value={driverId} onChange={(e) => setDriverId(e.target.value)} className="mt-1 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-sm">

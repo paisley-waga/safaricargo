@@ -43,7 +43,6 @@ export function FleetForms({
     e.currentTarget.reset();
     router.refresh();
   }
-
   return (
     <div className="mt-6 space-y-8">
       {err && <p role="alert" className="rounded-[var(--radius-input)] bg-[var(--color-status-danger-bg)] p-3 text-sm text-[var(--color-status-danger)]">{err}</p>}
