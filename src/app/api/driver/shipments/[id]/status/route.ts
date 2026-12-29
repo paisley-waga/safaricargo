@@ -1,17 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ShipmentStatus } from "@prisma/client";
+import { DocumentType, ShipmentStatus } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isStatusAllowedForShipment } from "@/lib/validation";
-
-const DRIVER_ALLOWED_STATUSES = new Set<ShipmentStatus>([
-  ShipmentStatus.PICKED_UP,
-  ShipmentStatus.IN_TRANSIT,
-  ShipmentStatus.AT_BORDER,
-  ShipmentStatus.AWAITING_CLEARANCE,
-  ShipmentStatus.CLEARED,
-  ShipmentStatus.DELIVERED,
-]);
+import { getValidNextDriverStatuses, isStatusAllowedForShipment } from "@/lib/validation";
 
 export async function POST(
   req: NextRequest,
@@ -34,17 +25,28 @@ export async function POST(
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 300) : "";
   const clientEventId = typeof body?.clientEventId === "string" ? body.clientEventId.trim().slice(0, 80) : null;
 
-  if (!DRIVER_ALLOWED_STATUSES.has(nextStatus)) {
-    return NextResponse.json({ error: "Invalid status for driver update." }, { status: 400 });
-  }
-  if (!isStatusAllowedForShipment(nextStatus, shipment.borderPoint)) {
-    return NextResponse.json({ error: "Border statuses apply only to cross-border routes." }, { status: 400 });
-  }
-
   if (clientEventId) {
     const duplicate = await prisma.shipmentStatusHistory.findUnique({ where: { clientEventId } });
-    if (duplicate) {
-      return NextResponse.json({ ok: true, deduplicated: true, shipment });
+    if (duplicate) return NextResponse.json({ ok: true, deduplicated: true, shipment });
+  }
+
+  const allowedNext = getValidNextDriverStatuses(shipment.currentStatus, shipment.borderPoint);
+  if (!allowedNext.includes(nextStatus) || !isStatusAllowedForShipment(nextStatus, shipment.borderPoint)) {
+    return NextResponse.json(
+      { error: `Cannot change status from ${shipment.currentStatus.replaceAll("_", " ")} to ${nextStatus.replaceAll("_", " ")}.` },
+      { status: 400 }
+    );
+  }
+
+  if (nextStatus === ShipmentStatus.DELIVERED) {
+    const podCount = await prisma.document.count({
+      where: { shipmentId: id, docType: DocumentType.PROOF_OF_DELIVERY },
+    });
+    if (podCount === 0) {
+      return NextResponse.json(
+        { error: "Upload a Proof of Delivery (POD) photo or PDF before marking Delivered." },
+        { status: 400 }
+      );
     }
   }
 
@@ -52,6 +54,7 @@ export async function POST(
     where: { id },
     data: {
       currentStatus: nextStatus,
+      ...(nextStatus === ShipmentStatus.DELIVERED ? { isLate: false } : {}),
       history: {
         create: {
           status: nextStatus,
