@@ -14,7 +14,9 @@ export async function getCurrentUser() {
     select: { id: true, name: true, email: true, role: true, isActive: true },
   });
 
-  if (!user || !user.isActive || user.role !== session.role) return null;
+  if (!user || !user.isActive || user.role !== session.role) {
+    return null;
+  }
   return user;
 }
 
