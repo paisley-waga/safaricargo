@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Truck } from "@phosphor-icons/react/dist/ssr";
 import { PublicNavLinks } from "./PublicNavLinks";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
-      <div className="bg-[var(--color-navy)] px-4 py-1.5 text-center text-xs font-medium text-[var(--color-canvas)]">
+      <div className="border-b border-[var(--color-border)] bg-[var(--color-banner-bg)] px-4 py-1.5 text-center text-xs font-medium text-[var(--color-banner-text)]">
         Demo platform for East Africa freight operations. Rates and sample shipments shown are for demonstration only.
       </div>
 
@@ -20,9 +21,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <Suspense fallback={<div className="h-8 w-64" />}>
-            <PublicNavLinks />
-          </Suspense>
+          <div className="flex items-center gap-3">
+            <Suspense fallback={<div className="h-8 w-64" />}>
+              <PublicNavLinks />
+            </Suspense>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -31,7 +35,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-border)] bg-[var(--color-canvas)] p-3 sm:hidden">
         <Link
           href="/quote"
-          className="flex w-full items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-orange)] py-3 text-sm font-bold text-[var(--color-navy)]"
+          className="flex w-full items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-orange)] py-3 text-sm font-bold text-[#0B1F3A]"
         >
           Request a quote
         </Link>

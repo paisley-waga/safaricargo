@@ -32,7 +32,7 @@ export function PublicNavLinks() {
       })}
       <Link
         href="/quote"
-        className="hidden rounded-[var(--radius-button)] bg-[var(--color-orange)] px-4 py-2 text-sm font-bold text-[var(--color-navy)] transition-colors hover:bg-[var(--color-orange-hover)] sm:inline-flex"
+        className="hidden rounded-[var(--radius-button)] bg-[var(--color-orange)] px-4 py-2 text-sm font-bold text-[#0B1F3A] transition-colors hover:bg-[var(--color-orange-hover)] sm:inline-flex"
       >
         Request a quote
       </Link>

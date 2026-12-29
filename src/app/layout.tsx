@@ -26,13 +26,18 @@ export const metadata: Metadata = {
     "Full truckload, less-than-truckload, customs document support, and real-time shipment tracking across Kenya, Uganda, Tanzania, Rwanda, Burundi, and South Sudan.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('safaricargo_theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${jakarta.variable} ${jetbrains.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-svh antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-button)] focus:bg-[var(--color-orange)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[var(--color-navy)]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-button)] focus:bg-[var(--color-orange)] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#0B1F3A]"
         >
           Skip to main content
         </a>

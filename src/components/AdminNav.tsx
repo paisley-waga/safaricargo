@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "@phosphor-icons/react";
 import { SignOutButton } from "./SignOutButton";
+import { ThemeToggle } from "./ThemeToggle";
 
 const LINKS = [
   { href: "/admin", label: "Overview" },
@@ -45,6 +46,7 @@ export function AdminNav({ userName }: { userName: string }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <span className="hidden text-xs font-medium text-[var(--color-ink-muted)] sm:inline">
               {userName}
             </span>
@@ -56,7 +58,7 @@ export function AdminNav({ userName }: { userName: string }) {
       {pathname !== "/admin/shipments/new" && (
         <Link
           href="/admin/shipments/new"
-          className="fixed right-5 bottom-5 z-30 inline-flex items-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-orange)] px-4 py-3 text-sm font-bold text-[var(--color-navy)] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--color-orange-hover)]"
+          className="fixed right-5 bottom-5 z-30 inline-flex items-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-orange)] px-4 py-3 text-sm font-bold text-[#0B1F3A] shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--color-orange-hover)]"
         >
           <Plus size={18} weight="bold" aria-hidden="true" />
           <span>Add job</span>
