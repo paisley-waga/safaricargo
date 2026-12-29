@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin, ShieldCheck, Truck } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, MapPin, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { PublicShell } from "@/components/PublicShell";
 import { prisma } from "@/lib/prisma";
 import { formatDateTimeEAT, formatDistance, labelEnum } from "@/lib/format";
@@ -7,7 +8,7 @@ import { formatDateTimeEAT, formatDistance, labelEnum } from "@/lib/format";
 const HERO_IMAGE_URL =
   "https://unsplash.com";
 
-export default async function HomePage() {
+async function HomeDynamicSections() {
   const [routes, demoShipment] = await Promise.all([
     prisma.route.findMany({ orderBy: { name: "asc" } }),
     prisma.shipment.findUnique({
@@ -22,10 +23,80 @@ export default async function HomePage() {
       },
     }),
   ]);
+  return (
+    <>
+      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-12">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-5">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-steel)]">
+              Product Demo · Sample Shipment Data
+            </span>
+            <h2 className="text-2xl font-bold text-[var(--color-navy)]">See how customers track a shipment</h2>
+            <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
+              Every job receives an unguessable tracking number. Public tracking displays corridor checkpoints and timestamped status updates without exposing customer phone numbers, driver identities, or pricing.
+            </p>
+            <div className="pt-2">
+              <Link href="/track?code=SC-2026-8K4M9P" className="text-sm font-bold text-[var(--color-steel)] hover:underline">
+                Try live sample code SC-2026-8K4M9P
+              </Link>
+            </div>
+          </div>
 
+          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-canvas)] p-6 shadow-[var(--shadow-card)] lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
+              <div>
+                <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Sample tracking number</p>
+                <p className="tracking-code text-lg font-bold text-[var(--color-navy)]">{demoShipment?.trackingNumber || "SC-2026-8K4M9P"}</p>
+              </div>
+              <span className="rounded-[var(--radius-input)] bg-[var(--color-steel-tint)] px-3 py-1 text-xs font-bold text-[var(--color-navy)]">
+                {demoShipment ? labelEnum(demoShipment.currentStatus) : "At Border"}
+              </span>
+            </div>
+            <p className="mt-3 text-sm font-semibold text-[var(--color-ink)]">
+              {demoShipment ? `${demoShipment.origin} to ${demoShipment.destination} (via ${demoShipment.borderPoint})` : "Mombasa to Kampala (via Malaba)"}
+            </p>
+            <ol className="mt-4 space-y-3 border-l-2 border-[var(--color-steel)] pl-4 text-sm">
+              {(demoShipment?.history || []).map((h) => (
+                <li key={h.id}>
+                  <p className="font-bold text-[var(--color-navy)]">{labelEnum(h.status)}</p>
+                  {h.note && <p className="text-[var(--color-ink-muted)]">{h.note}</p>}
+                  <p className="text-xs text-[var(--color-ink-muted)]">{formatDateTimeEAT(h.createdAt)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-bold text-[var(--color-navy)]">Regional freight corridors</h2>
+            <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
+              Reference transit routes across East Africa (distances to be verified; not live GPS directions).
+            </p>
+          </div>
+          <Link href="/services" className="text-sm font-bold text-[var(--color-steel)] hover:underline">View services and cargo rules</Link>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {routes.map((r) => (
+            <article key={r.id} className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-canvas)] p-5 shadow-[var(--shadow-card)]">
+              <div className="flex items-start justify-between gap-2">
+                <MapPin size={20} weight="bold" className="mt-0.5 shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
+                <span className="tabular-digits text-xs font-bold text-[var(--color-ink-muted)]">{formatDistance(r.distanceKm)}</span>
+              </div>
+              <h3 className="mt-3 text-base font-bold text-[var(--color-navy)]">{r.name}</h3>
+              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Border post: {r.borderPoint || "Domestic"}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+export default function HomePage() {
   return (
     <PublicShell>
-      {/* Hero section using svh */}
       <section className="border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
         <div className="mx-auto grid min-h-[80svh] max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
@@ -58,7 +129,7 @@ export default async function HomePage() {
           <figure className="lg:col-span-6">
             <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
               <img
-                src={HERO_IMAGE_URL}
+                src="https://unsplash.com"
                 alt="Commercial freight truck hauling cargo along an East African highway"
                 className="h-72 w-full object-cover sm:h-96"
               />
@@ -69,88 +140,13 @@ export default async function HomePage() {
           </figure>
         </div>
       </section>
-      {/* Real Product Demo: Live Sample Tracking Screen */}
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-12">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-12">
-          <div className="space-y-3 lg:col-span-5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-steel)]">
-              Product Demo · Sample Shipment Data
-            </span>
-            <h2 className="text-2xl font-bold text-[var(--color-navy)]">
-              See how customers track a shipment
-            </h2>
-            <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
-              Every job receives an unguessable tracking number. Public tracking displays corridor checkpoints and timestamped status updates without exposing customer phone numbers, driver identities, or pricing.
-            </p>
-            <div className="pt-2">
-              <Link href="/track?code=SC-2026-8K4M9P" className="text-sm font-bold text-[var(--color-steel)] hover:underline">
-                Try live sample code SC-2026-8K4M9P
-              </Link>
-            </div>
-          </div>
 
-          <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-canvas)] p-6 shadow-[var(--shadow-card)] lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-4">
-              <div>
-                <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Sample tracking number</p>
-                <p className="tracking-code text-lg font-bold text-[var(--color-navy)]">
-                  {demoShipment?.trackingNumber || "SC-2026-8K4M9P"}
-                </p>
-              </div>
-              <span className="rounded-[var(--radius-input)] bg-[var(--color-steel-tint)] px-3 py-1 text-xs font-bold text-[var(--color-navy)]">
-                {demoShipment ? labelEnum(demoShipment.currentStatus) : "At Border"}
-              </span>
-            </div>
+      <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[var(--color-ink-muted)]">Loading sample corridors and live tracking preview...</div>}>
+        <HomeDynamicSections />
+      </Suspense>
 
-            <p className="mt-3 text-sm font-semibold text-[var(--color-ink)]">
-              {demoShipment ? `${demoShipment.origin} to ${demoShipment.destination} (via ${demoShipment.borderPoint})` : "Mombasa to Kampala (via Malaba)"}
-            </p>
-
-            <ol className="mt-4 space-y-3 border-l-2 border-[var(--color-steel)] pl-4 text-sm">
-              {(demoShipment?.history || []).map((h) => (
-                <li key={h.id}>
-                  <p className="font-bold text-[var(--color-navy)]">{labelEnum(h.status)}</p>
-                  {h.note && <p className="text-[var(--color-ink-muted)]">{h.note}</p>}
-                  <p className="text-xs text-[var(--color-ink-muted)]">{formatDateTimeEAT(h.createdAt)}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* Preset Corridors */}
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="text-2xl font-bold text-[var(--color-navy)]">Regional freight corridors</h2>
-            <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-              Reference transit routes across East Africa (distances to be verified; not live GPS directions).
-            </p>
-          </div>
-          <Link href="/services" className="text-sm font-bold text-[var(--color-steel)] hover:underline">
-            View services and cargo rules
-          </Link>
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {routes.map((r) => (
-            <article key={r.id} className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-canvas)] p-5 shadow-[var(--shadow-card)]">
-              <div className="flex items-start justify-between gap-2">
-                <MapPin size={20} weight="bold" className="mt-0.5 shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
-                <span className="tabular-digits text-xs font-bold text-[var(--color-ink-muted)]">
-                  {formatDistance(r.distanceKm)}
-                </span>
-              </div>
-              <h3 className="mt-3 text-base font-bold text-[var(--color-navy)]">{r.name}</h3>
-              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                Border post: {r.borderPoint || "Domestic"}
-              </p>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-navy)] p-6 text-[var(--color-canvas)]">
+      <section className="mx-auto max-w-6xl px-4 pb-12">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-navy)] p-6 text-[var(--color-canvas)]">
           <div className="flex items-start gap-3">
             <ShieldCheck size={24} weight="bold" className="mt-0.5 shrink-0 text-[var(--color-orange)]" aria-hidden="true" />
             <div>
