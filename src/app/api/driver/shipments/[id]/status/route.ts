@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DocumentType, ShipmentStatus } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { syncTruckStatus } from "@/lib/fleet";
 import { getValidNextDriverStatuses, isStatusAllowedForShipment } from "@/lib/validation";
 
 export async function POST(
@@ -66,5 +67,6 @@ export async function POST(
     },
   });
 
+  await syncTruckStatus(updated.truckId);
   return NextResponse.json({ ok: true, shipment: updated });
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { CargoType, Currency, ShipmentStatus } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { syncTruckStatus } from "@/lib/fleet";
 import { generateTrackingCode, normalizeEastAfricanPhone } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
