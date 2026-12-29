@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SignOutButton } from "@/components/SignOutButton";
 
-export default async function AdminHomePage() {
+export const instant = false;
+
+async function AdminContent() {
   const user = await requireRole("ADMIN");
   const shipmentCount = await prisma.shipment.count();
 
@@ -25,5 +28,13 @@ export default async function AdminHomePage() {
         </p>
       </section>
     </main>
+  );
+}
+
+export default function AdminHomePage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-[var(--color-ink-muted)]">Loading admin portal...</div>}>
+      <AdminContent />
+    </Suspense>
   );
 }

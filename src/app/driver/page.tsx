@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SignOutButton } from "@/components/SignOutButton";
 
-export default async function DriverHomePage() {
+export const instant = false;
+
+async function DriverContent() {
   const user = await requireRole("DRIVER");
   const myJobs = await prisma.shipment.findMany({
     where: { driverId: user.id },
@@ -45,5 +48,13 @@ export default async function DriverHomePage() {
         ))}
       </section>
     </main>
+  );
+}
+
+export default function DriverHomePage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-sm text-[var(--color-ink-muted)]">Loading assigned jobs...</div>}>
+      <DriverContent />
+    </Suspense>
   );
 }
