@@ -4,6 +4,16 @@ import { verifyPassword } from "@/lib/password";
 import { SESSION_COOKIE_NAME, signSession } from "@/lib/session";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+function isSecureRequest(req: NextRequest): boolean {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  return (
+    req.nextUrl.protocol === "https:" ||
+    req.headers.get("x-forwarded-proto") === "https" ||
+    Boolean(process.env.VERCEL)
+  );
+}
+
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const body = await req.json().catch(() => null);
@@ -39,7 +49,7 @@ export async function POST(req: NextRequest) {
   res.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureRequest(req),
     path: "/",
     maxAge: 60 * 60 * 12,
   });
