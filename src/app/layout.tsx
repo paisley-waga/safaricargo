@@ -17,6 +17,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
     default: "SafariCargo (Demo) — East Africa Road Freight & Logistics",
     template: "%s | SafariCargo (Demo)",

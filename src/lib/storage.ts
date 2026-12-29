@@ -11,7 +11,7 @@ const ALLOWED_MIME: Record<string, string> = {
 
 function getUploadRoot(): string {
   const dir = process.env.UPLOAD_DIR || "./storage/uploads";
-  return path.resolve(process.cwd(), dir);
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir);
 }
 
 function hasValidMagicBytes(buf: Buffer, mime: string): boolean {
@@ -48,13 +48,13 @@ export async function savePrivateFile(file: File): Promise<{ storageKey: string;
   const root = getUploadRoot();
   await fs.mkdir(root, { recursive: true });
   const storageKey = `${crypto.randomUUID()}${ext}`;
-  const fullPath = path.join(root, storageKey);
+  const fullPath = path.join(/*turbopackIgnore: true*/ root, storageKey);
   await fs.writeFile(fullPath, buffer);
   return { storageKey, sizeBytes: buffer.length };
 }
 
 export async function readPrivateFile(storageKey: string): Promise<Buffer> {
   const safeName = path.basename(storageKey);
-  const fullPath = path.join(getUploadRoot(), safeName);
+  const fullPath = path.join(/*turbopackIgnore: true*/ getUploadRoot(), safeName);
   return fs.readFile(fullPath);
 }
