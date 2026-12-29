@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  DRIVER
+}
+
+enum TruckStatus {
+  AVAILABLE
+  IN_TRANSIT
+  MAINTENANCE
+}
+
+enum Currency {
+  KES
+  UGX
+  TZS
+  RWF
+  BIF
+  SSP
+  USD
+}
+
+enum ServiceType {
+  FULL_TRUCKLOAD
+  LESS_THAN_TRUCKLOAD
+  CROSS_BORDER_CUSTOMS
+}
+
+enum CargoType {
+  GENERAL_DRY_GOODS
+  CONSTRUCTION_MATERIALS
+  AGRICULTURAL_PRODUCE
+}
+
+enum QuoteStatus {
+  PENDING
+  CONVERTED
+  EXPIRED
+}
+
+enum ShipmentStatus {
+  CREATED
+  ASSIGNED
+  PICKED_UP
+  IN_TRANSIT
+  AT_BORDER
+  AWAITING_CLEARANCE
+  CLEARED
+  DELIVERED
+  CANCELLED
+}
+
+enum DocumentType {
+  INVOICE
+  CUSTOMS
+  PROOF_OF_DELIVERY
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String   @unique
+  passwordHash String
+  role         UserRole
+  isActive     Boolean  @default(true)
+  isSample     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedShipments Shipment[]              @relation("DriverShipments")
+  statusChanges     ShipmentStatusHistory[] @relation("StatusChangedBy")
+  uploadedDocuments Document[]              @relation("DocumentUploadedBy")
+
+  @@index([role, isActive])
+}
+
+model Truck {
+  id          String      @id @default(cuid())
+  plateNumber String      @unique
+  model       String
+  capacityKg  Int
+  status      TruckStatus @default(AVAILABLE)
+  isSample    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  shipments Shipment[]
+}
+
+model Route {
+  id            String   @id @default(cuid())
+  name          String
+  origin        String
+  borderPoint   String?
+  destination   String
+  distanceKm    Int?
+  isCrossBorder Boolean  @default(false)
+  isSample      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  quotes Quote[]
+}
+
+model Quote {
+  id             String      @id @default(cuid())
+  quoteCode      String      @unique
+  customerName   String
+  customerPhone  String
+  customerEmail  String?
+  routeId        String?
+  route          Route?      @relation(fields: [routeId], references: [id], onDelete: SetNull)
+  origin         String
+  destination    String
+  borderPoint    String?
+  serviceType    ServiceType
+  cargoType      CargoType
+  weightKg       Int
+  estimatedPrice Decimal     @db.Decimal(14, 2)
+  currency       Currency    @default(KES)
+  isSampleRate   Boolean     @default(true)
+  expiresAt      DateTime
+  status         QuoteStatus @default(PENDING)
+  isSample       Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  shipment Shipment?
+
+  @@index([quoteCode])
+  @@index([status, createdAt])
+}
+
+model Shipment {
+  id             String         @id @default(cuid())
+  trackingNumber String         @unique
+  quoteId        String?        @unique
+  quote          Quote?         @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  customerName   String
+  customerPhone  String
+  cargoType      CargoType
+  weightKg       Int
+  origin         String
+  destination    String
+  country        String
+  borderPoint    String?
+  driverId       String?
+  driver         User?          @relation("DriverShipments", fields: [driverId], references: [id], onDelete: SetNull)
+  truckId        String?
+  truck          Truck?         @relation(fields: [truckId], references: [id], onDelete: SetNull)
+  feeAmount      Decimal        @db.Decimal(14, 2)
+  currency       Currency       @default(KES)
+  dueDate        DateTime
+  currentStatus  ShipmentStatus @default(CREATED)
+  isLate         Boolean        @default(false)
+  lateReason     String?
+  lateNextAction String?
+  isSample       Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  history   ShipmentStatusHistory[]
+  documents Document[]
+
+  @@index([trackingNumber])
+  @@index([driverId])
+  @@index([currentStatus])
+  @@index([dueDate])
+  @@index([createdAt])
+}
+
+model ShipmentStatusHistory {
+  id              String         @id @default(cuid())
+  shipmentId      String
+  shipment        Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  status          ShipmentStatus
+  note            String?
+  changedByUserId String?
+  changedBy       User?          @relation("StatusChangedBy", fields: [changedByUserId], references: [id], onDelete: SetNull)
+  clientEventId   String?        @unique
+  createdAt       DateTime       @default(now())
+
+  @@index([shipmentId, createdAt])
+}
+
+model Document {
+  id               String       @id @default(cuid())
+  shipmentId       String
+  shipment         Shipment     @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  docType          DocumentType
+  storageKey       String       @unique
+  originalFilename String
+  mimeType         String
+  sizeBytes        Int
+  uploadedByUserId String
+  uploadedBy       User         @relation("DocumentUploadedBy", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  createdAt        DateTime     @default(now())
+
+  @@index([shipmentId])
+}
