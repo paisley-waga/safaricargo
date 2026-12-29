@@ -36,6 +36,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Weight and fee must be valid positive numbers." }, { status: 400 });
   }
 
+  if (driverId) {
+    const drv = await prisma.user.findUnique({ where: { id: driverId }, select: { role: true, isActive: true } });
+    if (!drv || drv.role !== "DRIVER" || !drv.isActive) {
+      return NextResponse.json({ error: "Selected driver is inactive or invalid." }, { status: 400 });
+    }
+  }
+  if (truckId) {
+    const trk = await prisma.truck.findUnique({ where: { id: truckId }, select: { status: true } });
+    if (!trk || trk.status === "MAINTENANCE") {
+      return NextResponse.json({ error: "Selected truck is deactivated or invalid." }, { status: 400 });
+    }
+  }
+
   let trackingNumber = generateTrackingCode();
   for (let i = 0; i < 5; i++) {
     const exists = await prisma.shipment.findUnique({ where: { trackingNumber } });
@@ -72,5 +85,6 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  return NextResponse.json({ ok: true, shipment });
+  await syncTruckStatus(shipment.truckId);
+  return NextResponse.json({ ok: true, shipment }, { status: 201 });
 }

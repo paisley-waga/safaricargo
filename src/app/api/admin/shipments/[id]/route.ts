@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ShipmentStatus } from "@prisma/client";
+import { DocumentType, ShipmentStatus } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { syncTruckStatus } from "@/lib/fleet";
@@ -42,6 +42,17 @@ export async function PATCH(
       { status: 400 }
     );
   }
+  if (nextStatus === ShipmentStatus.DELIVERED && existing.currentStatus !== ShipmentStatus.DELIVERED) {
+    const podCount = await prisma.document.count({
+      where: { shipmentId: id, docType: DocumentType.PROOF_OF_DELIVERY },
+    });
+    if (podCount === 0) {
+      return NextResponse.json(
+        { error: "Upload a Proof of Delivery (POD) document before marking Delivered." },
+        { status: 400 }
+      );
+    }
+  }
 
   const statusChanged = nextStatus !== existing.currentStatus;
   const updated = await prisma.shipment.update({
@@ -50,9 +61,9 @@ export async function PATCH(
       currentStatus: nextStatus,
       driverId,
       truckId,
-      isLate,
-      lateReason: isLate ? lateReason : null,
-      lateNextAction: isLate ? lateNextAction : null,
+      isLate: nextStatus === ShipmentStatus.DELIVERED ? false : isLate,
+      lateReason: isLate && nextStatus !== ShipmentStatus.DELIVERED ? lateReason : null,
+      lateNextAction: isLate && nextStatus !== ShipmentStatus.DELIVERED ? lateNextAction : null,
       ...(statusChanged || note
         ? {
             history: {
