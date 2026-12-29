@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --color-navy: #14213D;
+  --color-navy-soft: #1E3159;
+  --color-steel: #3A6EA5;
+  --color-steel-tint: #EBF2F8;
+  --color-orange: #F77F00;
+  --color-orange-hover: #E07300;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-canvas: #F8F9FA;
+  --color-surface: #F1F3F5;
+  --color-border: #D8DEE6;
+  --color-ink: #111827;
+  --color-ink-muted: #4B5563;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-status-ok: #1B6B4A;
+  --color-status-ok-bg: #E6F4EE;
+  --color-status-warn: #9A5500;
+  --color-status-warn-bg: #FEF3E2;
+  --color-status-danger: #9E2A2B;
+  --color-status-danger-bg: #FDECEC;
+
+  --radius-card: 0.75rem;
+  --radius-button: 0.5rem;
+  --radius-input: 0.375rem;
+
+  --shadow-card: 0 2px 8px -2px rgba(20, 33, 61, 0.08), 0 1px 3px -1px rgba(20, 33, 61, 0.05);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: hidden;
+}
+
+.tracking-code {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: slashed-zero tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.tabular-digits {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-steel);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
