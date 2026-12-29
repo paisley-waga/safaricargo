@@ -2,11 +2,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { UserRole } from "@prisma/client";
 import { prisma } from "./prisma";
-import { getSessionCookie } from "./session";
+import { getSession } from "./session";
 
 export async function getCurrentUser() {
   await connection();
-  const session = await getSessionCookie();
+  const session = await getSession();
   if (!session) return null;
 
   const user = await prisma.user.findUnique({
