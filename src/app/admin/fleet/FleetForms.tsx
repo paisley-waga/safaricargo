@@ -17,7 +17,8 @@ export function FleetForms({ drivers, trucks }: { drivers: DriverRow[]; trucks: 
   async function addDriver(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErr("");
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const name = String(fd.get("driverFullName") || "").trim();
     const email = String(fd.get("driverWorkEmail") || "").trim();
     const phone = String(fd.get("driverPhone") || "").trim();
@@ -32,14 +33,15 @@ export function FleetForms({ drivers, trucks }: { drivers: DriverRow[]; trucks: 
     });
     const data = await res.json();
     if (!res.ok) return setErr(data.error || "Could not add driver.");
-    e.currentTarget.reset();
+    form.reset();
     router.refresh();
   }
 
   async function saveDriverEdit(e: React.FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     setErr("");
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const res = await fetch(`/api/admin/drivers/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -66,7 +68,8 @@ export function FleetForms({ drivers, trucks }: { drivers: DriverRow[]; trucks: 
   async function addTruck(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErr("");
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const plateNumber = String(fd.get("plateNumber") || "").trim();
     const model = String(fd.get("model") || "").trim();
     const capacityKg = Number(fd.get("capacityKg"));
@@ -80,14 +83,15 @@ export function FleetForms({ drivers, trucks }: { drivers: DriverRow[]; trucks: 
     });
     const data = await res.json();
     if (!res.ok) return setErr(data.error || "Could not add truck.");
-    e.currentTarget.reset();
+    form.reset();
     router.refresh();
   }
 
   async function saveTruckEdit(e: React.FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     setErr("");
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const res = await fetch(`/api/admin/trucks/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
