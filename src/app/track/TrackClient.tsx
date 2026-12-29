@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MagnifyingGlass, WarningCircle } from "@phosphor-icons/react";
 import { formatDateTimeEAT, formatShortDate, labelEnum } from "@/lib/format";
@@ -18,39 +18,55 @@ type PublicShipment = {
 
 export function TrackClient() {
   const searchParams = useSearchParams();
-  const [code, setCode] = useState(searchParams.get("code") || "");
+  const initialParam = (searchParams.get("code") || "").trim().toUpperCase();
+  const [code, setCode] = useState(initialParam);
+  const [submittedCode, setSubmittedCode] = useState(initialParam);
   const [shipment, setShipment] = useState<PublicShipment | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const lookup = useCallback(async (targetCode: string) => {
-    const clean = targetCode.trim().toUpperCase();
-    if (!clean) return;
-    setError("");
-    setShipment(null);
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/public/track?code=${encodeURIComponent(clean)}`);
-      const data = await res.json();
-      setLoading(false);
-      if (!res.ok) return setError(data.error || "Shipment not found.");
-      setShipment(data.shipment);
-    } catch {
-      setLoading(false);
-      setError("Network error. Try again.");
-    }
-  }, []);
+  const [loading, setLoading] = useState(Boolean(initialParam));
 
   useEffect(() => {
-    const initial = searchParams.get("code");
-    if (initial) lookup(initial);
-  }, [lookup, searchParams]);
+    if (!submittedCode) return;
+    let cancelled = false;
+    fetch(`/api/public/track?code=${encodeURIComponent(submittedCode)}`)
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .then(({ ok, data }) => {
+        if (cancelled) return;
+        setLoading(false);
+        if (!ok) {
+          setShipment(null);
+          setError(data.error || "Shipment not found.");
+        } else {
+          setError("");
+          setShipment(data.shipment);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLoading(false);
+        setShipment(null);
+        setError("Network error. Try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [submittedCode]);
+
+  function triggerLookup(raw: string) {
+    const clean = raw.trim().toUpperCase();
+    if (!clean) return;
+    setCode(clean);
+    setError("");
+    setLoading(true);
+    setSubmittedCode(clean);
+  }
+
   return (
     <div className="mt-6 space-y-6">
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          lookup(code);
+          triggerLookup(code);
         }}
         className="flex flex-col gap-3 sm:flex-row"
       >
@@ -66,7 +82,7 @@ export function TrackClient() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-orange)] px-6 py-3 text-base font-bold text-[var(--color-navy)] hover:bg-[var(--color-orange-hover)]"
+          className="inline-flex items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[#F97316] px-6 py-3 text-base font-bold text-[#0B1F3A] hover:bg-[#EA580C]"
         >
           <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
           <span>{loading ? "Checking..." : "Track"}</span>
@@ -79,10 +95,7 @@ export function TrackClient() {
           <button
             key={sample}
             type="button"
-            onClick={() => {
-              setCode(sample);
-              lookup(sample);
-            }}
+            onClick={() => triggerLookup(sample)}
             className="tracking-code rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 font-semibold text-[var(--color-steel)] hover:underline"
           >
             {sample}

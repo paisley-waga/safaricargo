@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowsClockwise, Camera, CheckCircle, CloudSlash, FilePdf, Phone, SignOut, Warning, WarningCircle } from "@phosphor-icons/react";
 import { formatDateTimeEAT, formatShortDate, labelEnum } from "@/lib/format";
@@ -28,9 +28,16 @@ const PROGRESS_MAP: Record<string, number> = {
 
 export function DriverJobBoard({ driverName, initialJobs }: { driverName: string; initialJobs: JobItem[] }) {
   const router = useRouter();
-  const [queue, setQueue] = useState<QueuedAction[]>([]);
+  const [queue, setQueue] = useState<QueuedAction[]>(() => {
+    if (typeof window === "undefined") return [];
+    try { const s = localStorage.getItem(QUEUE_KEY); return s ? JSON.parse(s) : []; } catch { return []; }
+  });
   const [syncing, setSyncing] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = useSyncExternalStore(
+    (cb) => { window.addEventListener("online", cb); window.addEventListener("offline", cb); return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb); }; },
+    () => navigator.onLine,
+    () => true
+  );
   const [bannerError, setBannerError] = useState("");
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [delayOpenId, setDelayOpenId] = useState<string | null>(null);
@@ -38,11 +45,6 @@ export function DriverJobBoard({ driverName, initialJobs }: { driverName: string
 
   const activeJobs = initialJobs.filter((j) => j.currentStatus !== "DELIVERED" && j.currentStatus !== "CANCELLED");
   const completedJobs = initialJobs.filter((j) => j.currentStatus === "DELIVERED" || j.currentStatus === "CANCELLED");
-
-  useEffect(() => {
-    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
-    try { const s = localStorage.getItem(QUEUE_KEY); if (s) setQueue(JSON.parse(s)); } catch {}
-  }, []);
 
   const saveQueue = useCallback((next: QueuedAction[]) => {
     setQueue(next);
@@ -72,11 +74,9 @@ export function DriverJobBoard({ driverName, initialJobs }: { driverName: string
   }, [router, saveQueue]);
 
   useEffect(() => {
-    const onOnline = () => { setIsOnline(true); flushQueue(queue); };
-    const onOffline = () => setIsOnline(false);
+    const onOnline = () => flushQueue(queue);
     window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
+    return () => window.removeEventListener("online", onOnline);
   }, [flushQueue, queue]);
   async function handleSignOut() {
     setSigningOut(true);
@@ -95,7 +95,7 @@ export function DriverJobBoard({ driverName, initialJobs }: { driverName: string
     if (status === "DELIVERED" && job.pods.length === 0) {
       return setBannerError("Upload a Proof of Delivery photo or PDF first before marking Delivered.");
     }
-    const clientEventId = `${job.id}-st-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const clientEventId = `${job.id}-st-${crypto.randomUUID()}`;
     const entry: QueuedAction = { kind: "STATUS", clientEventId, shipmentId: job.id, trackingNumber: job.trackingNumber, status, note };
     if (!navigator.onLine) { saveQueue([...queue, entry]); e.currentTarget.reset(); return; }
     setSyncing(true);
@@ -140,7 +140,7 @@ export function DriverJobBoard({ driverName, initialJobs }: { driverName: string
     const lateReason = String(fd.get("lateReason") || "").trim();
     const lateNextAction = String(fd.get("lateNextAction") || "").trim();
     if (!lateReason || !lateNextAction) return;
-    const clientEventId = `${job.id}-dl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const clientEventId = `${job.id}-dl-${crypto.randomUUID()}`;
     const entry: QueuedAction = { kind: "DELAY", clientEventId, shipmentId: job.id, trackingNumber: job.trackingNumber, lateReason, lateNextAction };
     if (!navigator.onLine) { saveQueue([...queue, entry]); setDelayOpenId(null); return; }
     setSyncing(true);

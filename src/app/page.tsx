@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "@phosphor-icons/react/dist/ssr";
 import { PublicShell } from "@/components/PublicShell";
@@ -58,13 +59,15 @@ async function PresetRoutesSection() {
 export default function HomePage() {
   return (
     <PublicShell>
-      {/* Full-width Hero: stacked on mobile, full-bleed photo with truck on right & dark gradient on left on desktop */}
       <section className="relative overflow-hidden border-b border-[var(--color-border)] bg-[#090E1A]">
-        <div className="md:absolute md:inset-0">
-          <img
+        <div className="relative h-56 w-full sm:h-72 md:absolute md:inset-0 md:h-full">
+          <Image
             src="/hero.jpg"
             alt="Commercial cargo truck driving along an East African highway corridor"
-            className="h-56 w-full object-cover object-right sm:h-72 md:h-full"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-right"
           />
           <div
             aria-hidden="true"
