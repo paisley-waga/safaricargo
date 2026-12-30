@@ -1,10 +1,38 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import crypto from "node:crypto";
 import { PrismaClient, UserRole, TruckStatus, Currency, ServiceType, CargoType, ShipmentStatus } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const envFile = process.env.ENV_FILE || ".env";
+dotenv.config({ path: envFile, override: true });
+
+const dbUrl = process.env.DATABASE_URL;
+if (!dbUrl) throw new Error(`DATABASE_URL is missing in ${envFile}.`);
+
+const parsedUrl = new URL(dbUrl);
+const isLocal = parsedUrl.hostname === "localhost" || parsedUrl.hostname === "127.0.0.1";
+
+if (process.env.APP_ENV === "production" || process.env.VERCEL_ENV === "production") {
+  throw new Error("BLOCKED: prisma/seed.ts cannot run when APP_ENV or VERCEL_ENV is production.");
+}
+if (!isLocal && process.env.ALLOW_SEED !== "true") {
+  throw new Error("BLOCKED: Set ALLOW_SEED=true explicitly to seed a non-local staging database.");
+}
+
+const adminPass = process.env.SEED_ADMIN_PASSWORD || (isLocal ? "SafariSample2026" : "");
+const driver1Pass = process.env.SEED_DRIVER1_PASSWORD || (isLocal ? "SafariSample2026" : "");
+const driver2Pass = process.env.SEED_DRIVER2_PASSWORD || (isLocal ? "SafariSample2026" : "");
+
+for (const [label, pwd] of [["SEED_ADMIN_PASSWORD", adminPass], ["SEED_DRIVER1_PASSWORD", driver1Pass], ["SEED_DRIVER2_PASSWORD", driver2Pass]]) {
+  if (!pwd || (!isLocal && (pwd.length < 12 || pwd === "SafariSample2026"))) {
+    throw new Error(`BLOCKED: ${label} must be at least 12 characters and not the local demo password.`);
+  }
+}
+
+console.log(`[seed] Env file: ${envFile} | APP_ENV=${process.env.APP_ENV || "local"} | Target host: ${parsedUrl.hostname} | Database: ${parsedUrl.pathname.replace("/", "")}`);
+
+const pool = new Pool({ connectionString: dbUrl });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 function makeHash(text: string): string {
@@ -12,7 +40,6 @@ function makeHash(text: string): string {
   const derived = crypto.scryptSync(text, salt, 64).toString("hex");
   return `scrypt:${salt}:${derived}`;
 }
-
 async function main() {
   const routes = [
     { id: "route-mba-nbo-mla-kla", name: "Mombasa – Nairobi – Malaba – Kampala", origin: "Mombasa", borderPoint: "Malaba", destination: "Kampala", distanceKm: 1169, isCrossBorder: true, isSample: true },
@@ -24,10 +51,9 @@ async function main() {
   ];
   for (const r of routes) await prisma.route.upsert({ where: { id: r.id }, update: r, create: r });
 
-  const initialHash = makeHash("SafariSample2026");
-  const admin = await prisma.user.upsert({ where: { email: "admin@safaricargo.example" }, update: {}, create: { name: "Wanjiku Kamau (Sample Admin)", email: "admin@safaricargo.example", phone: "+254700000001", passwordHash: initialHash, role: UserRole.ADMIN, isSample: true } });
-  const d1 = await prisma.user.upsert({ where: { email: "driver1@safaricargo.example" }, update: {}, create: { name: "Juma Odhiambo (Sample Driver)", email: "driver1@safaricargo.example", phone: "+254700000002", passwordHash: initialHash, role: UserRole.DRIVER, isSample: true } });
-  const d2 = await prisma.user.upsert({ where: { email: "driver2@safaricargo.example" }, update: {}, create: { name: "David Musoke (Sample Driver)", email: "driver2@safaricargo.example", phone: "+256700000003", passwordHash: initialHash, role: UserRole.DRIVER, isSample: true } });
+  const admin = await prisma.user.upsert({ where: { email: "admin@safaricargo.example" }, update: { passwordHash: makeHash(adminPass) }, create: { name: "Wanjiku Kamau (Sample Admin)", email: "admin@safaricargo.example", phone: "+254700000001", passwordHash: makeHash(adminPass), role: UserRole.ADMIN, isSample: true } });
+  const d1 = await prisma.user.upsert({ where: { email: "driver1@safaricargo.example" }, update: { passwordHash: makeHash(driver1Pass) }, create: { name: "Juma Odhiambo (Sample Driver)", email: "driver1@safaricargo.example", phone: "+254700000002", passwordHash: makeHash(driver1Pass), role: UserRole.DRIVER, isSample: true } });
+  const d2 = await prisma.user.upsert({ where: { email: "driver2@safaricargo.example" }, update: { passwordHash: makeHash(driver2Pass) }, create: { name: "David Musoke (Sample Driver)", email: "driver2@safaricargo.example", phone: "+256700000003", passwordHash: makeHash(driver2Pass), role: UserRole.DRIVER, isSample: true } });
   const t1 = await prisma.truck.upsert({ where: { plateNumber: "KDG 412P" }, update: {}, create: { plateNumber: "KDG 412P", model: "Isuzu FVZ 18-Ton", capacityKg: 18000, status: TruckStatus.IN_TRANSIT, isSample: true } });
   const t2 = await prisma.truck.upsert({ where: { plateNumber: "KDM 889T" }, update: {}, create: { plateNumber: "KDM 889T", model: "Mercedes-Benz Actros 28-Ton", capacityKg: 28000, status: TruckStatus.IN_TRANSIT, isSample: true } });
   await prisma.truck.upsert({ where: { plateNumber: "UAY 304C" }, update: {}, create: { plateNumber: "UAY 304C", model: "Scania P360 26-Ton", capacityKg: 26000, status: TruckStatus.AVAILABLE, isSample: true } });
@@ -67,7 +93,7 @@ async function main() {
       });
     }
   }
-  console.log("Seeded SafariCargo sample data successfully.");
+  console.log("Seeded SafariCargo staging sample data successfully.");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(async () => { await prisma.$disconnect(); await pool.end(); });
