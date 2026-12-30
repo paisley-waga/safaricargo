@@ -5,6 +5,9 @@ const envFile = process.env.ENV_FILE || ".env";
 dotenv.config({ path: envFile, override: true });
 
 function resolveMigrationUrl(): string {
+  if (process.argv.includes("generate")) {
+    return process.env.DATABASE_URL || "postgresql://build:build@localhost:5432/build";
+  }
   const direct = process.env.DIRECT_URL;
   const pooled = process.env.DATABASE_URL;
   const chosen = direct || pooled;
