@@ -11,7 +11,7 @@ function createPrismaClient() {
   if (!connectionString) {
     throw new Error("DATABASE_URL environment variable is missing.");
   }
-  const pool = new Pool({ connectionString });
+  const pool = new Pool({ connectionString, connectionTimeoutMillis: 15000, max: 5 });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
 }
