@@ -4,7 +4,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const rl = checkRateLimit(`track:${ip}`, 25, 5 * 60 * 1000);
+  const rl = await checkRateLimit(`track:${ip}`, 25, 5 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json({ error: `Too many lookups. Try again in ${rl.retryAfterSec}s.` }, { status: 429 });
   }
