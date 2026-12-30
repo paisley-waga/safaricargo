@@ -44,3 +44,14 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ ok: true, driver: created });
 }
+
+export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const drivers = await prisma.user.findMany({
+    where: { role: "DRIVER" },
+    select: { id: true, name: true, email: true, phone: true, isActive: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return NextResponse.json({ drivers });
+}
