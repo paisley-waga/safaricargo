@@ -5,6 +5,8 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env", override: true });
 
 const srcUrl = new URL(process.env.DATABASE_URL);
+srcUrl.searchParams.delete("schema");
+
 if (srcUrl.hostname !== "localhost" && srcUrl.hostname !== "127.0.0.1") {
   throw new Error("Run local restore drill against local source DB only.");
 }

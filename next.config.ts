@@ -14,6 +14,7 @@ const cspDirectives = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
   allowedDevOrigins: ["192.168.88.249", "localhost"],
   async headers() {
     return [
