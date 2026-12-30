@@ -82,7 +82,6 @@ export function ShipmentControls({
     setUploading(false);
     if (!res.ok) return setError(res.error);
     form.reset();
-    setMessage("Document uploaded and verified.");
     router.refresh();
   }
   return (
