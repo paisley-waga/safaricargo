@@ -15,7 +15,7 @@ function generateQuoteCode(): string {
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const rl = checkRateLimit(`quote:${ip}`, 10, 10 * 60 * 1000);
+  const rl = await checkRateLimit(`quote:${ip}`, 10, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json({ error: `Rate limit reached. Try again in ${rl.retryAfterSec}s.` }, { status: 429 });
   }

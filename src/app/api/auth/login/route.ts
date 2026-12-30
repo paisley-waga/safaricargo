@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
 
-  const rl = checkRateLimit(`login:${ip}:${email}`, 8, 10 * 60 * 1000);
+  const rl = await checkRateLimit(`login:${ip}:${email}`, 8, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Too many sign-in attempts. Try again in ${rl.retryAfterSec} seconds.` },
