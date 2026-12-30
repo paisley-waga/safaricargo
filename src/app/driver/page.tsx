@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getValidNextDriverStatuses } from "@/lib/validation";
+import { hasBlobStorage } from "@/lib/storage";
 import { DriverJobBoard } from "./DriverJobBoard";
 
 export const instant = false;
@@ -47,7 +48,7 @@ async function DriverContent() {
     })),
   }));
 
-  return <DriverJobBoard driverName={user.name} initialJobs={serialized} />;
+  return <DriverJobBoard driverName={user.name} initialJobs={serialized} useDirectBlob={hasBlobStorage()} />;
 }
 
 export default function DriverHomePage() {

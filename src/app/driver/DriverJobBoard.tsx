@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { formatDateTimeEAT, formatShortDate, labelEnum } from "@/lib/format";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { uploadShipmentDocument } from "@/lib/client-upload";
 
 type JobItem = {
   id: string; trackingNumber: string; customerName: string; customerPhone: string;
@@ -62,7 +63,7 @@ function getStepIndex(status: string, steps: { key: string; label: string }[]): 
   return steps.findIndex((s) => s.key === normalized);
 }
 
-export function DriverJobBoard({ driverName, initialJobs }: { driverName: string; initialJobs: JobItem[] }) {
+export function DriverJobBoard({ driverName, initialJobs, useDirectBlob = false }: { driverName: string; initialJobs: JobItem[]; useDirectBlob?: boolean }) {
   const router = useRouter();
   const [queue, setQueue] = useState<QueuedAction[]>(() => {
     if (typeof window === "undefined") return [];
@@ -160,21 +161,16 @@ export function DriverJobBoard({ driverName, initialJobs }: { driverName: string
   async function handlePodUpload(file: File | undefined, jobId: string) {
     if (!file) return;
     setBannerError("");
-    const fd = new FormData();
-    fd.set("shipmentId", jobId);
-    fd.set("docType", "PROOF_OF_DELIVERY");
-    fd.set("file", file);
     setUploadingId(jobId);
-    try {
-      const res = await fetch("/api/documents", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      setUploadingId(null);
-      if (!res.ok) return setBannerError(data.error || "Delivery photo upload failed.");
-      router.refresh();
-    } catch {
-      setUploadingId(null);
-      setBannerError("Network required to upload delivery photo.");
-    }
+    const result = await uploadShipmentDocument({
+      file,
+      shipmentId: jobId,
+      docType: "PROOF_OF_DELIVERY",
+      useDirectBlob,
+    });
+    setUploadingId(null);
+    if (!result.ok) return setBannerError(result.error);
+    router.refresh();
   }
 
   async function handleDelaySubmit(e: React.FormEvent<HTMLFormElement>, job: JobItem) {

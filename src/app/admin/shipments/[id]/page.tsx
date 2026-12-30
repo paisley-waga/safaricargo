@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { AdminNav } from "@/components/AdminNav";
 import { formatDateTimeEAT, formatMoney, formatShortDate, labelEnum } from "@/lib/format";
 import { ShipmentControls } from "./ShipmentControls";
+import { hasBlobStorage } from "@/lib/storage";
 
 export const instant = false;
 
@@ -66,7 +67,7 @@ async function ShipmentDetailContent({ id }: { id: string }) {
               </dl>
             </section>
 
-            <ShipmentControls
+            <ShipmentControls useDirectBlob={hasBlobStorage()}
               shipment={{
                 id: shipment.id,
                 currentStatus: shipment.currentStatus,

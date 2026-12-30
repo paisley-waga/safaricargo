@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { uploadShipmentDocument } from "@/lib/client-upload";
 import { FilePdf, WarningCircle } from "@phosphor-icons/react";
 import { labelEnum } from "@/lib/format";
 
@@ -14,11 +15,13 @@ const BORDER_STATUSES = new Set(["AT_BORDER", "AWAITING_CLEARANCE", "CLEARED"]);
 export function ShipmentControls({
   shipment,
   drivers,
+  useDirectBlob = false,
   trucks,
   documents,
 }: {
   shipment: { id: string; currentStatus: string; borderPoint: string | null; driverId: string; truckId: string; isLate: boolean; lateReason: string; lateNextAction: string };
   drivers: { id: string; name: string }[];
+  useDirectBlob?: boolean;
   trucks: { id: string; plateNumber: string; model: string }[];
   documents: { id: string; docType: string; originalFilename: string }[];
 }) {
@@ -61,19 +64,26 @@ export function ShipmentControls({
 
   async function uploadDoc(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
-    const form = new FormData(e.currentTarget);
-    form.set("shipmentId", shipment.id);
-    form.set("docType", docType);
-    setUploading(true);
-    const res = await fetch("/api/documents", { method: "POST", body: form });
-    const data = await res.json();
-    setUploading(false);
-    if (!res.ok) {
-      setError(data.error || "Upload failed.");
-      return;
+    setErr("");
+    setOkMsg("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const file = fd.get("file");
+    const docType = String(fd.get("docType") || "INVOICE") as "INVOICE" | "CUSTOMS" | "PROOF_OF_DELIVERY";
+    if (!(file instanceof File) || file.size === 0) {
+      return setErr("Select a file to upload.");
     }
-    e.currentTarget.reset();
+    setBusy(true);
+    const res = await uploadShipmentDocument({
+      file,
+      shipmentId: shipment.id,
+      docType,
+      useDirectBlob,
+    });
+    setBusy(false);
+    if (!res.ok) return setErr(res.error);
+    form.reset();
+    setOkMsg("Document uploaded and verified.");
     router.refresh();
   }
   return (
