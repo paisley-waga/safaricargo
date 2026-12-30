@@ -64,26 +64,25 @@ export function ShipmentControls({
 
   async function uploadDoc(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErr("");
-    setOkMsg("");
+    setError("");
     const form = e.currentTarget;
     const fd = new FormData(form);
     const file = fd.get("file");
     const docType = String(fd.get("docType") || "INVOICE") as "INVOICE" | "CUSTOMS" | "PROOF_OF_DELIVERY";
     if (!(file instanceof File) || file.size === 0) {
-      return setErr("Select a file to upload.");
+      return setError("Select a file to upload.");
     }
-    setBusy(true);
+    setUploading(true);
     const res = await uploadShipmentDocument({
       file,
       shipmentId: shipment.id,
       docType,
       useDirectBlob,
     });
-    setBusy(false);
-    if (!res.ok) return setErr(res.error);
+    setUploading(false);
+    if (!res.ok) return setError(res.error);
     form.reset();
-    setOkMsg("Document uploaded and verified.");
+    setMessage("Document uploaded and verified.");
     router.refresh();
   }
   return (
