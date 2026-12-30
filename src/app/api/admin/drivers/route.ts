@@ -26,32 +26,28 @@ export async function POST(req: NextRequest) {
   const phone = normalizeEastAfricanPhone(String(body?.phone || ""));
   const password = String(body?.password || "");
 
-  if (!name || !email || !phone || password.length < 8) {
-    return NextResponse.json({ error: "Name, email, valid East African phone, and 8+ char password are required." }, { status: 400 });
+  if (name.length < 2 || !email.includes("@") || !phone || password.length < 8) {
+    return NextResponse.json(
+      { error: "Name, valid email, East African phone, and 8+ character password are required." },
+      { status: 400 }
+    );
   }
 
-  const created = await prisma.user.create({
-    data: {
-      name,
-      email,
-      phone,
-      passwordHash: hashPassword(password),
-      role: UserRole.DRIVER,
-      isSample: true,
-    },
-    select: { id: true, name: true, email: true, phone: true, isActive: true },
-  });
-
-  return NextResponse.json({ ok: true, driver: created });
-}
-
-export async function GET() {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const drivers = await prisma.user.findMany({
-    where: { role: "DRIVER" },
-    select: { id: true, name: true, email: true, phone: true, isActive: true },
-    orderBy: { createdAt: "asc" },
-  });
-  return NextResponse.json({ drivers });
+  try {
+    const driver = await prisma.user.create({
+      data: {
+        name,
+        email,
+        phone,
+        passwordHash: hashPassword(password),
+        role: UserRole.DRIVER,
+        isActive: true,
+        isSample: false,
+      },
+      select: { id: true, name: true, email: true, phone: true, isActive: true },
+    });
+    return NextResponse.json({ ok: true, driver }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Email or phone already exists." }, { status: 409 });
+  }
 }
