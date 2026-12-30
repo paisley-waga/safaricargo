@@ -4,6 +4,8 @@ import { PrismaClient, UserRole, TruckStatus, Currency, ServiceType, CargoType, 
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
+const preShellAppEnv = process.env.APP_ENV;
+const preVercelEnv = process.env.VERCEL_ENV;
 const envFile = process.env.ENV_FILE || ".env";
 dotenv.config({ path: envFile, override: true });
 
@@ -13,7 +15,7 @@ if (!dbUrl) throw new Error(`DATABASE_URL is missing in ${envFile}.`);
 const parsedUrl = new URL(dbUrl);
 const isLocal = parsedUrl.hostname === "localhost" || parsedUrl.hostname === "127.0.0.1";
 
-if (process.env.APP_ENV === "production" || process.env.VERCEL_ENV === "production") {
+if (preShellAppEnv === "production" || preVercelEnv === "production" || process.env.APP_ENV === "production" || process.env.VERCEL_ENV === "production") {
   throw new Error("BLOCKED: prisma/seed.ts cannot run when APP_ENV or VERCEL_ENV is production.");
 }
 if (!isLocal && process.env.ALLOW_SEED !== "true") {
