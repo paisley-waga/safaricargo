@@ -8,7 +8,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
       <div className="border-b border-[var(--color-border)] bg-[var(--color-banner-bg)] px-4 py-1.5 text-center text-xs font-medium text-[var(--color-banner-text)]">
-        Demo platform for East Africa freight operations. Rates and sample shipments shown are for demonstration only.
+        Demo platform for East Africa freight operations. Reference rates and corridor estimates shown are for demonstration only.
       </div>
 
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-canvas)]/95 backdrop-blur-xs">

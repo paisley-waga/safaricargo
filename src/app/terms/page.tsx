@@ -21,7 +21,7 @@ export default function TermsPage() {
         <section className="space-y-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-canvas)] p-6 shadow-[var(--shadow-card)]">
           <h2 className="text-base font-bold text-[var(--color-navy)]">1. Demonstration scope</h2>
           <p>
-            SafariCargo (Demo) is a prototype platform showcasing road-freight dispatch, public tracking, and sample waybill quotes across East Africa. All sample shipments, rates, and schedules are for demonstration only.
+            SafariCargo (Demo) is a prototype platform showcasing road-freight dispatch, public tracking, and waybill quotes across East Africa. All reference rates and corridor schedules are for demonstration only.
           </p>
 
           <h2 className="pt-3 text-base font-bold text-[var(--color-navy)]">2. Sample quotes & supported cargo</h2>
