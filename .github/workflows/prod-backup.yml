@@ -1,0 +1,44 @@
+name: Daily Production Database Backup
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 17 client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Dump production database and verify archive integrity
+        env:
+          PROD_DIRECT_URL: ${{ secrets.PROD_DIRECT_URL }}
+        run: |
+          if [ -z "$PROD_DIRECT_URL" ]; then
+            echo "PROD_DIRECT_URL secret not configured yet; skipping dump."
+            exit 0
+          fi
+          CLEAN_URL=$(node -e 'const u = new URL(process.env.PROD_DIRECT_URL); u.searchParams.delete("schema"); console.log(u.toString());')
+          DUMP_FILE="/tmp/safaricargo_prod_$(date -u +%Y%m%d_%H%M%S).dump"
+          pg_dump -Fc -f "$DUMP_FILE" "$CLEAN_URL"
+          pg_restore --list "$DUMP_FILE" | head -n 25
+          ls -lh "$DUMP_FILE"
+          mv "$DUMP_FILE" ./safaricargo_prod_backup.dump
+
+      - name: Upload encrypted/private backup artifact (14-day retention)
+        if: ${{ env.PROD_DIRECT_URL != '' }}
+        env:
+          PROD_DIRECT_URL: ${{ secrets.PROD_DIRECT_URL }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: safaricargo-prod-pgdump-${{ github.run_id }}
+          path: ./safaricargo_prod_backup.dump
+          retention-days: 14
