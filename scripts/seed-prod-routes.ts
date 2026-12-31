@@ -26,8 +26,8 @@ async function main() {
     const existing = await sql`SELECT "id" FROM "Route" WHERE "name" = ${r.name} LIMIT 1;`;
     if (existing.length === 0) {
       await sql`
-        INSERT INTO "Route" ("id", "name", "origin", "destination", "borderPoint", "distanceKm", "isActive", "createdAt", "updatedAt")
-        VALUES (${"rt_" + crypto.randomBytes(8).toString("hex")}, ${r.name}, ${r.origin}, ${r.destination}, ${r.borderPoint}, ${r.distanceKm}, true, NOW(), NOW());
+        INSERT INTO "Route" ("id", "name", "origin", "destination", "borderPoint", "distanceKm", "createdAt", "updatedAt")
+        VALUES (${"rt_" + crypto.randomBytes(8).toString("hex")}, ${r.name}, ${r.origin}, ${r.destination}, ${r.borderPoint}, ${r.distanceKm}, NOW(), NOW());
       `;
     }
   }
