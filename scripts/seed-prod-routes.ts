@@ -12,72 +12,12 @@ const parsed = new URL(dbUrl);
 console.log(`[seed-routes] Env file: ${envFile} | Target host (HTTPS 443): ${parsed.hostname} | Database: ${parsed.pathname.replace("/", "")}`);
 
 const PRESET_ROUTES = [
-  {
-    name: "Mombasa Port -> Nairobi ICD (Northern Corridor)",
-    origin: "Mombasa",
-    destination: "Nairobi",
-    originCountry: "Kenya",
-    destCountry: "Kenya",
-    borderPost: null,
-    distanceKm: 485,
-    estimatedDays: 1,
-    rateKes: 120000,
-  },
-  {
-    name: "Mombasa -> Kampala via Malaba",
-    origin: "Mombasa",
-    destination: "Kampala",
-    originCountry: "Kenya",
-    destCountry: "Uganda",
-    borderPost: "Malaba",
-    distanceKm: 1140,
-    estimatedDays: 3,
-    rateKes: 295000,
-  },
-  {
-    name: "Dar es Salaam -> Kigali via Rusumo",
-    origin: "Dar es Salaam",
-    destination: "Kigali",
-    originCountry: "Tanzania",
-    destCountry: "Rwanda",
-    borderPost: "Rusumo",
-    distanceKm: 1480,
-    estimatedDays: 4,
-    rateKes: 380000,
-  },
-  {
-    name: "Mombasa -> Juba via Nimule",
-    origin: "Mombasa",
-    destination: "Juba",
-    originCountry: "Kenya",
-    destCountry: "South Sudan",
-    borderPost: "Nimule",
-    distanceKm: 1680,
-    estimatedDays: 5,
-    rateKes: 490000,
-  },
-  {
-    name: "Nairobi -> Dar es Salaam via Namanga",
-    origin: "Nairobi",
-    destination: "Dar es Salaam",
-    originCountry: "Kenya",
-    destCountry: "Tanzania",
-    borderPost: "Namanga",
-    distanceKm: 880,
-    estimatedDays: 2,
-    rateKes: 230000,
-  },
-  {
-    name: "Dar es Salaam -> Bujumbura via Kobero",
-    origin: "Dar es Salaam",
-    destination: "Bujumbura",
-    originCountry: "Tanzania",
-    destCountry: "Burundi",
-    borderPost: "Kobero",
-    distanceKm: 1520,
-    estimatedDays: 4,
-    rateKes: 410000,
-  },
+  { name: "Mombasa – Nairobi – Malaba – Kampala", origin: "Mombasa", destination: "Kampala", borderPoint: "Malaba", distanceKm: 1169 },
+  { name: "Nairobi – Namanga – Arusha", origin: "Nairobi", destination: "Arusha", borderPoint: "Namanga", distanceKm: 276 },
+  { name: "Dar es Salaam – Rusumo – Kigali", origin: "Dar es Salaam", destination: "Kigali", borderPoint: "Rusumo", distanceKm: 1470 },
+  { name: "Dar es Salaam – Kobero – Bujumbura", origin: "Dar es Salaam", destination: "Bujumbura", borderPoint: "Kobero", distanceKm: 1525 },
+  { name: "Kampala – Elegu/Nimule – Juba", origin: "Kampala", destination: "Juba", borderPoint: "Elegu/Nimule", distanceKm: 645 },
+  { name: "Kampala – Katuna/Gatuna – Kigali", origin: "Kampala", destination: "Kigali", borderPoint: "Katuna/Gatuna", distanceKm: 512 },
 ];
 
 async function main() {
@@ -86,8 +26,8 @@ async function main() {
     const existing = await sql`SELECT "id" FROM "Route" WHERE "name" = ${r.name} LIMIT 1;`;
     if (existing.length === 0) {
       await sql`
-        INSERT INTO "Route" ("id", "name", "origin", "destination", "originCountry", "destCountry", "borderPost", "distanceKm", "estimatedDays", "rateKes", "isActive", "createdAt", "updatedAt")
-        VALUES (${"rt_" + crypto.randomBytes(8).toString("hex")}, ${r.name}, ${r.origin}, ${r.destination}, ${r.originCountry}, ${r.destCountry}, ${r.borderPost}, ${r.distanceKm}, ${r.estimatedDays}, ${r.rateKes}, true, NOW(), NOW());
+        INSERT INTO "Route" ("id", "name", "origin", "destination", "borderPoint", "distanceKm", "isActive", "createdAt", "updatedAt")
+        VALUES (${"rt_" + crypto.randomBytes(8).toString("hex")}, ${r.name}, ${r.origin}, ${r.destination}, ${r.borderPoint}, ${r.distanceKm}, true, NOW(), NOW());
       `;
     }
   }
