@@ -39,7 +39,7 @@ function splitSqlStatements(sqlText: string): string[] {
 }
 
 async function main() {
-  const sql = neon(dbUrl);
+  const sql = neon(dbUrl as string);
 
   await sql.query(`
     CREATE TABLE IF NOT EXISTS "_prisma_migrations" (

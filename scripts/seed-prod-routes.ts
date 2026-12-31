@@ -81,7 +81,7 @@ const PRESET_ROUTES = [
 ];
 
 async function main() {
-  const sql = neon(dbUrl);
+  const sql = neon(dbUrl as string);
   for (const r of PRESET_ROUTES) {
     const existing = await sql`SELECT "id" FROM "Route" WHERE "name" = ${r.name} LIMIT 1;`;
     if (existing.length === 0) {
